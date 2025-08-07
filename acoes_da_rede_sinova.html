@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ecossistema Sinova MT</title>
+    <!-- Importando a fonte Montserrat do Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&display=swap" rel="stylesheet">
+    <style>
+        /* --- ESTILOS GERAIS --- */
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f0f4f8;
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden; /* Previne rolagem */
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* --- CONTAINER PRINCIPAL DA ÓRBITA --- */
+        #orbit-container {
+            position: relative;
+            width: 90vw;
+            height: 90vw;
+            max-width: 900px; /* AUMENTADO: Objeto maior em telas grandes */
+            max-height: 900px; /* AUMENTADO: Objeto maior em telas grandes */
+            flex-shrink: 0; 
+        }
+
+        /* --- PAUSA DA ANIMAÇÃO AO PASSAR O MOUSE --- */
+        #orbit-container:hover .spoke,
+        #orbit-container:hover .bullet {
+            animation-play-state: paused;
+        }
+
+        /* --- ELEMENTO CENTRAL --- */
+        .center-bullet {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 24%; /* Ajustado para o novo tamanho */
+            height: 24%;
+            background-color: transparent; /* MUDANÇA: Fundo transparente */
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            box-shadow: none; /* MUDANÇA: Sem sombra */
+            z-index: 10;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        .center-bullet img {
+            max-width: 80%;
+            max-height: 80%;
+        }
+
+        /* --- "RAIOS" DA ÓRBITA (ELEMENTOS QUE GIRAM) --- */
+        .spoke {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            height: 1px;
+            transform-origin: 0% 50%;
+            animation-name: rotate-orbit;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+        }
+
+        /* --- SELOS ORBITANTES (PLANETAS) --- */
+        .bullet {
+            position: absolute;
+            top: 50%;
+            right: 0;
+            width: 96px; /* AUMENTADO em 20% */
+            height: 96px; /* AUMENTADO em 20% */
+            transform: translate(-50%, -50%); /* Centraliza o bullet na ponta do raio */
+            background-color: transparent;
+            box-shadow: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-decoration: none;
+            transition: transform 0.3s ease;
+            animation-name: counter-rotate;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+        }
+
+        .bullet:hover {
+            transform: translate(-50%, -50%) scale(1.15);
+            z-index: 20;
+        }
+
+        .bullet img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* --- ANIMAÇÕES (KEYFRAMES) --- */
+        @keyframes rotate-orbit {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes counter-rotate {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(-360deg); }
+        }
+
+        /* --- AJUSTES PARA TELAS MENORES (RESPONSIVIDADE) --- */
+        @media (max-width: 600px) {
+            .bullet {
+                width: 72px; /* Aumentado proporcionalmente */
+                height: 72px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="orbit-container">
+        <div class="center-bullet">
+            <img src="selos_grafico/sinovamt.png" alt="SINOVA MT" onerror="this.style.display='none'; this.parentElement.innerHTML = 'SINOVA MT';">
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- CONFIGURAÇÃO DO SISTEMA SOLAR COM 2 ÓRBITAS ---
+            const orbits = [
+                {
+                    // Órbita 1: 5 bullets
+                    radius: '35%',
+                    duration: 30, // Duração em segundos
+                    bullets: [
+                        { image: 'PEIPPMT_Original_Color.png', link: '#' },
+                        { image: 'innovatrix_02a.png', link: '#' },
+                        { image: 'JDI-COLOR.png', link: '#' },
+                        { image: 'acelera_color.png', link: '#' },
+                        { image: 'FLGNTNV_COLOR.png', link: '#' },
+                    ]
+                },
+                {
+                    // Órbita 2: 6 bullets
+                    radius: '50%',
+                    duration: 45, // Duração em segundos
+                    bullets: [
+                        { image: 'BIP_COLOR.png', link: '#' },
+                        { image: 'sinotas_selo.png', link: '#' },
+                        { image: 'CdI_Color.png', link: '#' },
+                        { image: 'Giro_da_inovação.png', link: '#' },
+                        { image: 'Oficinas e Metodologias.png', link: '#' },
+                        { image: 'Outubro Movimente.png', link: '#' }
+                    ]
+                }
+            ];
+            
+            const container = document.getElementById('orbit-container');
+
+            // --- LÓGICA DE CRIAÇÃO ---
+            orbits.forEach(orbit => {
+                const bulletCountInOrbit = orbit.bullets.length;
+                const duration = orbit.duration;
+
+                orbit.bullets.forEach((bulletData, index) => {
+                    
+                    // Cria o raio que gira
+                    const spoke = document.createElement('div');
+                    spoke.className = 'spoke';
+                    spoke.style.width = orbit.radius;
+                    spoke.style.animationDuration = `${duration}s`;
+
+                    // Cria o selo clicável
+                    const bulletLink = document.createElement('a');
+                    bulletLink.className = 'bullet';
+                    bulletLink.href = bulletData.link || '#';
+                    bulletLink.target = '_blank';
+                    bulletLink.style.animationDuration = `${duration}s`;
+                    
+                    // **A LÓGICA CORRETA PARA DISTRIBUIÇÃO**
+                    // Um atraso negativo faz a animação começar como se já estivesse rodando.
+                    // Isso posiciona cada selo em seu devido lugar desde o início.
+                    const delay = (index / bulletCountInOrbit) * duration;
+                    spoke.style.animationDelay = `-${delay}s`;
+                    bulletLink.style.animationDelay = `-${delay}s`;
+
+                    // Cria a imagem do selo
+                    const image = document.createElement('img');
+                    const imagePath = `selos_grafico/${bulletData.image}`;
+                    image.src = imagePath;
+                    image.alt = bulletData.image.replace('.png', '').replace(/_/g, ' ');
+                    image.onerror = function() {
+                        this.style.display='none';
+                        const numberFallback = document.createElement('span');
+                        numberFallback.textContent = index + 1;
+                        numberFallback.style.fontSize = '24px';
+                        numberFallback.style.fontWeight = 'bold';
+                        numberFallback.style.color = '#555';
+                        this.parentElement.appendChild(numberFallback);
+                    };
+
+                    // Monta a estrutura e adiciona ao container
+                    bulletLink.appendChild(image);
+                    spoke.appendChild(bulletLink);
+                    container.appendChild(spoke);
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>
